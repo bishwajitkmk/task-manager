@@ -3,7 +3,8 @@ import type { FormEvent, JSX } from "react";
 import { isAxiosError } from "axios";
 import { createTask, updateTask } from "../api/tasks";
 import type { ApiErrorResponse, Category, Task, TaskPayLoad, TaskStatus, ValidationErrors } from "../types";
-import FormField, { inputClass } from "./FormField";
+import FormField from "./FormField";
+import { inputClass } from "../utils/styles";
 
 interface TaskFormModalProps {
   task?: Task;

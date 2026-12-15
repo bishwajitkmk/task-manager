@@ -40,8 +40,6 @@ export default function TaskView(): JSX.Element {
 
   useEffect(() => {
     let ignore = false;
-    setLoading(true);
-    setError("");
 
     getTasks(filters)
       .then(({ data, meta }) => {
@@ -67,7 +65,17 @@ export default function TaskView(): JSX.Element {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
+  const refresh = useCallback(() => {
+    setLoading(true);
+    setError("");
+    setReloadKey((k) => k + 1);
+  }, []);
+
+  const updateFilters = useCallback((next: TaskFilters) => {
+    setLoading(true);
+    setError("");
+    setFilters({ ...next });
+  }, []);
 
   const showToast = useCallback((text: string, type: ToastMessage["type"] = "success") => {
     setToast({ id: Date.now(), text, type });
@@ -114,7 +122,7 @@ export default function TaskView(): JSX.Element {
   }
 
   function clearFilters() {
-    setFilters(EMPTY_FILTERS);
+    updateFilters(EMPTY_FILTERS);
     setSearch("");
   }
 
@@ -140,7 +148,7 @@ export default function TaskView(): JSX.Element {
         filters={filters}
         categories={categories}
         search={search}
-        onFiltersChange={setFilters}
+        onFiltersChange={updateFilters}
         onSearchChange={setSearch}
         onClear={clearFilters}
       />

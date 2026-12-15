@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { FormEvent, JSX } from "react";
 import { isAxiosError } from "axios";
 import { useAuth } from "../context/AuthContext";
-import FormField, { inputClass } from "../components/FormField";
+import FormField from "../components/FormField";
+import { inputClass } from "../utils/styles";
 import type { ApiErrorResponse, RegisterPayload, ValidationErrors } from "../types";
 
 type Mode = "login" | "register";
