@@ -2,25 +2,28 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
-        $filter = $request->validate([
-            'status' =>['nullable', Rule::enum(TaskStatus::class)],
-            'category_id'=>['nullable', 'exists:categories,id', 'integer'],
+        $filters = $request->validate([
+            'status'      => ['nullable', Rule::enum(TaskStatus::class)],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
         $tasks = Task::with('category')
-            ->when($filter['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
-            ->when($filter['category_id'] ?? null, fn ($q, $id) => $q->where('category_id', $id))
+            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+            ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
             ->latest()
             ->get();
 
@@ -28,48 +31,41 @@ class TaskController extends Controller
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        return TaskResource::collection($tasks)
-            ->additional([
-                'message' =>'Tasks retrieved successfully', 
-                'meta'=>['counts'=> [
-                    'total' => $counts->sum(),
-                    'pending' => $counts['pending'] ?? 0,
-                    'in_progress' => $counts['in_progress'] ?? 0,
-                    'completed' => $counts['completed'] ?? 0,
-                ]],
-            ]);
+        return TaskResource::collection($tasks)->additional([
+            'message' => 'Tasks retrieved successfully.',
+            'meta'    => [
+                'counts' => [
+                    'total'       => (int) $counts->sum(),
+                    'pending'     => (int) ($counts['pending'] ?? 0),
+                    'in_progress' => (int) ($counts['in_progress'] ?? 0),
+                    'completed'   => (int) ($counts['completed'] ?? 0),
+                ],
+            ],
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreTaskRequest $request)
+    public function store(StoreTaskRequest $request): JsonResponse
     {
         $task = Task::create($request->validated())->load('category');
 
         return (new TaskResource($task))
-            ->additional(['message'=>'Task created successfully'])
+            ->additional(['message' => 'Task created successfully.'])
             ->response()
             ->setStatusCode(201);
     }
 
-
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UpdateTaskRequest $request, Task $task)
     {
         $task->update($request->validated());
+
         return (new TaskResource($task->load('category')))
-            ->additional(['message'=>'Task updated successfully']);
+            ->additional(['message' => 'Task updated successfully.']);
     }
 
-    /**
-     * Delete the specified resource from storage.
-     */
-    public function destroy(Task $task)
+    public function destroy(Task $task): JsonResponse
     {
         $task->delete();
-        return response()->json(['message'=>'Task deleted successfully']);
+
+        return response()->json(['message' => 'Task deleted successfully.']);
     }
 }
