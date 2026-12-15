@@ -155,7 +155,7 @@ Import `postman/TaskManager.postman_collection.json`. Run **Auth → Login** fir
 
 - **Status:** stored as a MySQL `enum` and mapped to a PHP `TaskStatus` enum (model cast + `Rule::enum` validation), mirrored in TypeScript as `TaskStatus`. One source of truth on each side.
 - **"Overdue" is derived, not stored:** a task is overdue when its due date is before today (local time) and it isn't completed. Storing it would go stale every midnight.
-- **Deleting a category** cascades to its tasks (`cascadeOnDelete`). <!-- change if you chose restrictOnDelete -->
+- **Deleting a category** cascades to its tasks (`cascadeOnDelete`). 
 - **`PUT` accepts partial updates:** `UpdateTaskRequest` uses `sometimes`, so the quick "mark complete" action sends only `{ "status": "completed" }`, while any field that *is* sent is still validated.
 - **Filtering is server-side** (`?status=`, `?category_id=`, validated; uses `when()` and eager loading to avoid N+1 queries). **Search is client-side** (AG Grid quick filter) because it only refines data already loaded.
 - **Consistent JSON:** API Resources for every task/category response; all `/api/*` errors are rendered as JSON (including a clean 404).
@@ -186,10 +186,3 @@ task-manager/
 └── docs/screenshots/
 ```
 
-## What I'd improve next
-
-- Server-side pagination (`paginate()` + AG Grid server-side row model) for large task lists
-- Feature tests for the API (auth, validation, filters, 404)
-- Task ownership per user (`user_id` on tasks + a Policy)
-- Category management (create/rename/delete)
-- Docker Compose setup for one-command start
